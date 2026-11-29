@@ -79,11 +79,13 @@ public:
     juce::RangedAudioParameter& parameter (const juce::String& id) const { return *apvts.getParameter (id); }
 
     //==============================================================================
-    // Preset bank (message thread): eight boards that can be recalled at any time, also while playing.
-    // A preset holds the eight slots, the amp block, the chain order and the EQ. It does not hold the input /
-    // master levels, MUTE, the tuner or the noise section (those belong to the guitar and the room, not to a
-    // sound), nor the TAP tempo, which is one setting for the whole unit. The bank is saved with the state.
-    static constexpr int numPresets = 8;
+    // Preset bank (message thread): sixteen boards, two rows of eight, that can be recalled at any time, also
+    // while playing. A preset holds the eight slots, the amp block, the chain order and the EQ. It does not hold
+    // the input / master levels, MUTE, the tuner or the noise section (those belong to the guitar and the room,
+    // not to a sound), nor the TAP tempo, which is one setting for the whole unit. The bank is saved with the
+    // state. (Up to 1.5 it had the first row only.)
+    static constexpr int numPresets = 16;
+    static constexpr int presetsPerRow = 8;
     static constexpr int maxPresetNameLength = 16;
 
     int getCurrentPreset() const noexcept { return currentPreset; }
@@ -126,7 +128,8 @@ private:
     void storeBoard (juce::ValueTree preset, const juce::String& name) const;
     void storeFactoryPreset (juce::ValueTree preset, const fx::FactoryPreset&) const;
 
-    /** Puts the examples this bank has not been offered yet (`alreadyOffered` of them it has) into empty presets. */
+    /** Puts the examples this bank has not been offered yet (`alreadyOffered` of them it has) into empty presets:
+        each in its own row while there is room there, so that a set stays together. */
     void offerNewExamples (int alreadyOffered);
     bool boardIsDefault() const;
 

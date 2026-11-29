@@ -17,7 +17,8 @@
 - **6 段 EQ** 加即時頻譜，可以直接在圖上拖曳調整。
 - **雜訊處理**：Hum 濾掉電源哼聲（50 / 60 Hz），Denoise 在不彈的時候壓低嘶聲。
 - **TAP 拍速**：延遲時間可以跟著拍子走。
-- **8 組 Preset**：把整塊板子存成一組，點一下就整組切換，彈奏中也可以換；附 Clean、Crunch、Lead、Ambient、Acoustic 五組範例。
+- **16 組 Preset**（兩排）：把整塊板子存成一組，點一下就整組切換，彈奏中也可以換；附 Clean、Crunch、Lead、Ambient、Acoustic 五組範例。
+- **敬拜常用的音色**：Preset 第二排有六組（W. Clean、W. Delay、W. Edge、W. Drive、W. Lead、W. Swell），delay 跟著 TAP 的速度。
 - **沒有吉他也能玩**：內建吉他樂句、載入自己的音檔、撥空弦、刷和弦。
 - **設定會自動記住**：下次打開會回到上次的狀態。
 
@@ -60,7 +61,7 @@
 | EQ | 拖曳圖上的彩色圓點（左右 = 頻率、上下 = 增益），游標在圓點上時滾輪調 Q，點兩下圓點重設，`FLAT` 全部歸零 |
 | TAP | 跟著拍子在 TAP 上點 3–4 下；延遲的 Note 選了音符值（例如 1/4、1/8.）後，延遲時間會跟著這個速度 |
 | 調音器 | 點一下開 / 關 |
-| Preset（INPUT 下面那一排） | 點一組就整塊板子換過去；`SAVE` 存進目前這一組，`SAVE AS` 再點另一格存到別組，點空的格子（+）直接存進去，`RENAME` 改名字 |
+| Preset（INPUT 下面兩排） | 點一組就整塊板子換過去；`SAVE` 存進目前這一組，`SAVE AS` 再點另一格存到別組，點空的格子（+）直接存進去，`RENAME` 改名字 |
 | NOISE（EQ 左下） | Hum 選 60 Hz（台灣、美洲）或 50 Hz（歐洲、中國）；Denoise 往右拉越強，30–50% 通常就夠 |
 
 ### Preset
@@ -68,8 +69,25 @@
 - 一組包含 8 個效果格、AMP / CAB、排列順序和 EQ；INPUT / MASTER 音量、MUTE、調音器、Hum / Denoise 不會跟著變。
 - TAP 速度是整台通用的：切換 Preset 時速度不變。
 - 改過但還沒存的那一組會變成黃色並出現 `*`；這時切到別組，改動不會保留。再點一次目前這一組可以回到儲存時的設定。
-- 第 1 組是你原本的設定，第 2–6 組是範例，第 7–8 組是空的。
+- 第 1 組是你原本的設定，第 2–6 組是一般的範例，第二排的第 9–14 組是敬拜常用的音色，其餘是空的。之前存過 Preset 的人，原本的 8 組留在第一排不變，敬拜那六組會出現在新的第二排。
 - 網頁版的 Preset 存在瀏覽器裡（換瀏覽器或清除網站資料就會不見）；Windows 版存在程式設定或 DAW 專案裡。兩邊不會同步。
+
+### 敬拜常用的音色（Preset 第二排）
+
+| Preset | 用在 | 訊號順序 |
+|---|---|---|
+| **W. Clean** | 主歌、安靜的段落 | Red Comp → Tube Drive（關著）→ Class A-30 TB 乾淨 → Tape Echo 附點八分（淡）→ Hall |
+| **W. Delay** | 附點八分的節奏型（單音、分解和弦） | Red Comp → Class A-30 TB → Digital Delay 附點八分（Mix 45%）→ Plate |
+| **W. Edge** | 一般節奏：音箱剛開始破（edge of breakup），彈輕是乾淨的、彈重有顆粒 | Red Comp（關著）→ Tube Drive（關著）→ Divide 9/15 → Analog W/Mod 附點八分 → Hall |
+| **W. Drive** | 副歌、橋段的破音節奏 | Noise Gate → Tube Drive → Screamer（關著）→ Class A-30 TB → Digital Delay 四分音符（淡）→ Hall |
+| **W. Lead** | 主奏、間奏的旋律 | Noise Gate → Tube Drive → Screamer → Divide 9/15 → Stereo Delay（左附點八分、右四分音符）→ Hall |
+| **W. Swell** | 鋪底、前奏、禱告時的 pad | Red Comp → Class A-30 TB → Auto-Volume Echo（每個音淡入）→ Analog Chorus → Octo（帶高八度的殘響）；EQ 的 Low Cut 100 Hz |
+
+- **先按 TAP**：這幾組的 delay 都設成音符值，時間跟著 TAP 的速度（TAP 是整台通用的，不存在 Preset 裡）。換歌時跟著拍子在 TAP 上點 3–4 下。
+- **關著的破音是預備用的**：W. Clean、W. Edge 裡的 Tube Drive，W. Drive 裡的 Screamer 都已經調好但關著，需要再推一點時點兩下（或踩開關）打開就好。
+- **W. Swell**：彈下去之後聲音會慢慢浮出來。Auto-Volume Echo 的 Swell 旋鈕是淡入的時間，音跟音之間要有一點空隙才會重新淡入。
+- 六組的音量都調在和其他範例差不多的範圍（W. Clean、W. Swell 最小，W. Lead 最大，相差不到 4 dB）。
+- 這些是用本程式現有的音箱和效果器調出來的近似音色，不是從任何網站、錄音或商品匯入的。
 
 ### 木吉他的聲音（Acoustic Sim）
 

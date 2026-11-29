@@ -52,13 +52,13 @@
 
 ## Preset：隨時切換設定好的效果器組合
 
-INPUT 列下面的 **PRESET** 列有 8 組，跟 HD500X 的 Preset 一樣：把整塊板子存成一組，之後點一下就整組換過去，彈奏中也可以切換（30 ms 淡入淡出，不會爆音）。
+INPUT 列下面的 **PRESET** 區有兩排共 16 組，跟 HD500X 的 Preset 一樣：把整塊板子存成一組，之後點一下就整組換過去，彈奏中也可以切換（30 ms 淡入淡出，不會爆音）。
 
 | 操作 | 作用 |
 |---|---|
 | **點一組** | 整塊板子換成那一組；目前用的那一組會亮綠色 |
 | **SAVE** | 把現在的設定存進目前這一組 |
-| **SAVE AS** | 存到另一組：按下後 8 格會閃黃框，再點要存進去的那一格（原本的名字會保留）；再按一次（CANCEL）或等 10 秒就取消 |
+| **SAVE AS** | 存到另一組：按下後每一格會閃黃框，再點要存進去的那一格（原本的名字會保留）；再按一次（CANCEL）或等 10 秒就取消 |
 | **點空的格子（+）** | 直接把現在的設定存進那一格，名字是 Preset N |
 | **RENAME** | 幫目前這一組改名字（最多 16 個字，可以用中文）；Enter 確定、Esc 取消 |
 | **再點一次目前這一組** | 回到儲存時的設定（放棄還沒存的改動） |
@@ -66,8 +66,28 @@ INPUT 列下面的 **PRESET** 列有 8 組，跟 HD500X 的 Preset 一樣：把�
 - **一組包含**：8 個效果格（哪個效果、旋鈕、開關）、AMP / CAB、排列順序、EQ。
 - **不包含**：INPUT / MASTER 音量、MUTE、調音器、Hum / Denoise、輸入來源（這些跟吉他和環境有關），以及 **TAP 速度**。TAP 是整台通用的：切換 Preset 時速度不變，改速度也不算改動 Preset。
 - **改過但還沒存**：那一組會變成黃色並出現 `*`，SAVE 也會變黃。這時切到別組，改動不會保留（跟 HD500X 一樣）。
-- **一開始的內容**：第 1 組是你原本的設定（從舊版升級時叫 My Board，全新安裝叫 Default），第 2–6 組是範例 Clean、Crunch、Lead、Ambient、Acoustic，第 7–8 組是空的。從 1.4.0 升級時，新的 Acoustic 範例會放進第一個空的格子（沒有空格就不放，不會蓋掉你的）。範例可以直接改掉重存。
+- **一開始的內容**：第一排的第 1 組是你原本的設定（從舊版升級時叫 My Board，全新安裝叫 Default），第 2–6 組是一般的範例 Clean、Crunch、Lead、Ambient、Acoustic；第二排的第 9–14 組是敬拜常用的音色（見下一節）；第 7–8、15–16 組是空的。範例可以直接改掉重存。
+- **從舊版升級**：1.4 / 1.5 的 8 組會原封不動留在第一排，新的範例只會放進空的格子（敬拜那六組放在新的第二排），不會蓋掉你的。
 - **存在哪裡**：獨立程式存在程式設定裡（正常關閉時寫入）；VST3 外掛跟著 DAW 的專案存；網頁版存在瀏覽器裡。三邊各存各的，不會同步。
+
+## 敬拜常用的音色（Preset 第二排）
+
+第二排的 W. 開頭六組，是敬拜團電吉他常用的幾種聲音：明亮的 EL84 音箱（Class A-30 TB、Divide 9/15）開在乾淨到剛開始破之間，前面疊低增益的破音，後面是跟著拍子的附點八分 delay 和長的 reverb。
+
+| Preset | 用在 | 訊號順序 |
+|---|---|---|
+| **W. Clean** | 主歌、安靜的段落 | Red Comp → Tube Drive（關著）→ Class A-30 TB 乾淨 → Tape Echo 附點八分（淡）→ Hall |
+| **W. Delay** | 附點八分的節奏型（單音、分解和弦） | Red Comp → Class A-30 TB → Digital Delay 附點八分（Mix 45%）→ Plate |
+| **W. Edge** | 一般節奏：音箱剛開始破（edge of breakup），彈輕是乾淨的、彈重有顆粒 | Red Comp（關著）→ Tube Drive（關著）→ Divide 9/15 → Analog W/Mod 附點八分 → Hall |
+| **W. Drive** | 副歌、橋段的破音節奏 | Noise Gate → Tube Drive → Screamer（關著）→ Class A-30 TB → Digital Delay 四分音符（淡）→ Hall |
+| **W. Lead** | 主奏、間奏的旋律 | Noise Gate → Tube Drive → Screamer → Divide 9/15 → Stereo Delay（左附點八分、右四分音符）→ Hall |
+| **W. Swell** | 鋪底、前奏、禱告時的 pad | Red Comp → Class A-30 TB → Auto-Volume Echo（每個音淡入）→ Analog Chorus → Octo（帶高八度的殘響）；EQ 的 Low Cut 100 Hz |
+
+- **先按 TAP**：這幾組的 delay 都設成音符值，時間跟著 TAP 的速度（TAP 是整台通用的，不存在 Preset 裡）。換歌時跟著拍子在 TAP 上點 3–4 下。
+- **關著的破音是預備用的**：W. Clean、W. Edge 裡的 Tube Drive，W. Drive 裡的 Screamer 都已經調好但關著，需要再推一點時點兩下（或踩開關）打開就好。
+- **W. Swell**：彈下去之後聲音會慢慢浮出來。Auto-Volume Echo 的 Swell 旋鈕是淡入的時間，音跟音之間要有一點空隙才會重新淡入。
+- 六組的音量都調在和其他範例差不多的範圍（W. Clean、W. Swell 最小，W. Lead 最大，相差不到 4 dB）。
+- 這些是用本程式現有的音箱和效果器調出來的近似音色，不是從任何網站、錄音或商品匯入的。
 
 ## Acoustic Sim：木吉他模擬
 
@@ -148,8 +168,8 @@ EQ 在視窗最下方，圖上有兩層資訊：
 
 | 檔案 | 說明 |
 |---|---|
-| `dist\GuitarPedalboard-1.5.0-Setup.exe` | 安裝程式：開始功能表捷徑、可選桌面捷徑、可選安裝 VST3、有解除安裝 |
-| `dist\GuitarPedalboard-1.5.0-Windows-Portable.zip` | 免安裝：解壓縮後直接執行 `Guitar Pedalboard.exe`；`Install-VST3.cmd` 可另外安裝外掛 |
+| `dist\GuitarPedalboard-1.6.0-Setup.exe` | 安裝程式：開始功能表捷徑、可選桌面捷徑、可選安裝 VST3、有解除安裝 |
+| `dist\GuitarPedalboard-1.6.0-Windows-Portable.zip` | 免安裝：解壓縮後直接執行 `Guitar Pedalboard.exe`；`Install-VST3.cmd` 可另外安裝外掛 |
 
 - 程式已靜態連結 C++ 執行階段，**不需要另外安裝 Visual C++ Redistributable**，Windows 10 / 11 64 位元都能直接執行。
 - 因為沒有付費的程式碼簽章憑證，第一次執行可能出現「Windows 已保護您的電腦」：按「其他資訊」→「仍要執行」。

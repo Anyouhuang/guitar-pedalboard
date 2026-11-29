@@ -53,7 +53,7 @@ const { sampleRate: fs, blockSize } = manifest;
     : want && typeof want === "object" ? !!got && typeof got === "object" && Object.keys(want).every((k) => same(want[k], got[k]))
     : want === got;
   const mine = dsp.factoryPresets(), theirs = manifest.presets || [];
-  const different = theirs.filter((want, i) => !(mine[i] && mine[i].name === want.name && same(want.board, mine[i].board)));
+  const different = theirs.filter((want, i) => !(mine[i] && mine[i].name === want.name && mine[i].row === want.row && same(want.board, mine[i].board)));
   for (const p of different) console.log(`  factory preset ${p.name} differs`);
   console.log(`  factory presets: ${theirs.map((p) => p.name).join(", ")} in the plugin; ${mine.map((p) => p.name).join(", ")} here; ${different.length} different`);
   check(theirs.length > 0 && theirs.length === mine.length && different.length === 0, "factory presets match the plugin");

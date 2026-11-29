@@ -150,11 +150,11 @@ for (const p of Object.values(PARAMS)) values[p.id] = p.dflt;
 DSP.defaultBoard().slots.forEach((slot, s) => loadSlot(s, slot));
 loadAmp(DSP.defaultBoard().amp);
 
-// Preset bank: eight boards that can be recalled at any time, also while playing. A preset holds the eight
-// slots, the amp block, the chain order and the EQ. It does not hold input / master, MUTE, the tuner or the
-// noise section (those belong to the guitar and the room, not to a sound), nor the TAP tempo, which is one
-// setting for the whole unit. (Same as the plugin.)
-const NUM_PRESETS = 8, PRESET_NAME_MAX = 16;
+// Preset bank: sixteen boards, two rows of eight, that can be recalled at any time, also while playing. A
+// preset holds the eight slots, the amp block, the chain order and the EQ. It does not hold input / master,
+// MUTE, the tuner or the noise section (those belong to the guitar and the room, not to a sound), nor the TAP
+// tempo, which is one setting for the whole unit. (Same as the plugin. Up to 1.5 the bank had one row.)
+const NUM_PRESETS = 16, PRESETS_PER_ROW = 8, PRESET_NAME_MAX = 16;
 const PRESET_VALUE_IDS = ["eqOn", "eqLcFreq", "eqBassFreq", "eqBassGain", "eqLmFreq", "eqLmGain", "eqLmQ",
                           "eqHmFreq", "eqHmGain", "eqHmQ", "eqTrebFreq", "eqTrebGain", "eqHcFreq"];
 const EXAMPLES_BEFORE_COUNTING = 4; // a bank saved by 1.4.0 (which did not count them) had these four
@@ -209,11 +209,14 @@ const DEFAULT_BOARD = readBoard();
 let presets = new Array(NUM_PRESETS).fill(null); // each { name, board } or null (empty)
 let currentPreset = 0;
 let presetExamples = 0; // how many of DSP.factoryPresets() the bank has been offered
-/** Puts the examples the bank has not been offered yet into empty presets (a full bank is left as it is). */
+/** Puts the examples the bank has not been offered yet into empty presets (a full bank is left as it is):
+    each in its own row while there is room there, so that a set stays together. */
 function offerNewExamples() {
   const examples = DSP.factoryPresets();
   for (let e = presetExamples; e < examples.length; ++e) {
-    const free = presets.indexOf(null);
+    const row = clamp(examples[e].row | 0, 0, NUM_PRESETS / PRESETS_PER_ROW - 1);
+    let free = presets.indexOf(null, row * PRESETS_PER_ROW);
+    if (free < 0) free = presets.indexOf(null);
     if (free >= 0) presets[free] = { name: examples[e].name, board: factoryBoard(examples[e]) };
   }
   presetExamples = examples.length;

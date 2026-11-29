@@ -3,7 +3,7 @@
 namespace
 {
 constexpr int editorWidth  = 1000;
-constexpr int editorHeight = 926;
+constexpr int editorHeight = 958;
 constexpr int margin       = 16;
 } // namespace
 
@@ -122,7 +122,7 @@ void PedalboardEditor::resized()
     area.removeFromTop (10);
     sourceBar->setBounds (area.removeFromTop (sourceBar->getPreferredHeight()));
     area.removeFromTop (10);
-    presetBar->setBounds (area.removeFromTop (44));
+    presetBar->setBounds (area.removeFromTop (76)); // two rows of presets
     area.removeFromTop (12);
 
     // header: title | input | tuner | master | mute

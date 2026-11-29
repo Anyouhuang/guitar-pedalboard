@@ -40,6 +40,7 @@ FxParams defaultBoard();
 struct FactoryPreset
 {
     const char* name;
+    int row; // the row of the bank it is offered to: 0 = the general sounds, 1 = the worship set
     FxParams board;
 };
 

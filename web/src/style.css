@@ -523,10 +523,10 @@ button { cursor: pointer; }
 .preset {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
   min-width: 0;
   min-height: 32px;
-  padding: 0 8px;
+  padding: 0 7px;
   border-radius: 6px;
   border: 1px solid rgba(0, 0, 0, 0.6);
   background: #1c1c20;
@@ -580,6 +580,10 @@ button { cursor: pointer; }
 .btn.attention { color: var(--amber); }
 
 /* ---------- narrower screens ---------- */
+@media (max-width: 1120px) {
+  /* sixteen tiles in two rows of eight: keep their names whole where the row gets tight */
+  .preset { padding: 0 6px; gap: 4px; font-size: 13px; letter-spacing: 0.02em; }
+}
 @media (max-width: 980px) {
   .rack {
     grid-template-columns: 1fr 1fr auto;

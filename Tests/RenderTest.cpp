@@ -1044,7 +1044,15 @@ int main (int argc, char* argv[])
     {
         const auto& presets = fx::factoryPresets();
         check (fx::factoryPresetErrors() == 0, "a factory preset names a model or knob that does not exist");
-        check (presets.size() >= 4 && presets.size() <= 7, "factory presets: one bank slot is kept for the user's own board, and at least one empty");
+        // a row of the bank holds eight: the first row also holds the user's own board, and each keeps one empty
+        int perRow[2] = { 0, 0 };
+        for (const auto& preset : presets)
+        {
+            check (preset.row == 0 || preset.row == 1, "a factory preset belongs to the first or the second row");
+            ++perRow[preset.row == 1 ? 1 : 0];
+        }
+        check (perRow[0] >= 4 && perRow[0] <= 6, "factory presets: the first row keeps a place for the user's own board, and at least one empty");
+        check (perRow[1] >= 1 && perRow[1] <= 7, "factory presets: the second row keeps at least one place empty");
         for (size_t i = 0; i < presets.size(); ++i)
         {
             check (juce::String (presets[i].name).isNotEmpty(), "every factory preset needs a name");
@@ -1201,7 +1209,17 @@ int main (int argc, char* argv[])
 
     // the preset bank's example boards, and a session that recalls one after the other while playing
     for (const auto& preset : fx::factoryPresets())
-        add (juce::String ("preset_") + juce::String (preset.name).toLowerCase(), [&preset] (auto& p) { p = presetBoard (preset); });
+    {
+        juce::String name ("preset_"); // "W. Clean" -> preset_w_clean: the case's name is also a file name
+        for (const auto c : juce::String (preset.name).toLowerCase())
+        {
+            if (juce::CharacterFunctions::isLetterOrDigit (c))
+                name << c;
+            else if (! name.endsWithChar ('_'))
+                name << '_';
+        }
+        add (name, [&preset] (auto& p) { p = presetBoard (preset); });
+    }
 
     {
         Case c { "preset_switching", {}, {}, {} };
@@ -1381,6 +1399,7 @@ int main (int argc, char* argv[])
         {
             auto* o = new juce::DynamicObject();
             o->setProperty ("name", juce::String (preset.name));
+            o->setProperty ("row", preset.row);
             o->setProperty ("board", paramsToVar (preset.board));
             presetList.add (juce::var (o));
         }

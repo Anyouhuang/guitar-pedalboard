@@ -5,7 +5,7 @@
 
 namespace ui
 {
-/** The preset bank: eight boards that can be recalled with one click, also while playing.
+/** The preset bank: sixteen boards, two rows of eight, that can be recalled with one click, also while playing.
 
     Click a preset to recall it (the current one again: back to how it was saved). Click an empty one to
     store the board there. SAVE stores the board in the current preset, SAVE AS in the preset clicked next,
@@ -125,24 +125,27 @@ public:
 
     void resized() override
     {
+        constexpr int gap = 4, perRow = PedalboardProcessor::presetsPerRow;
+        const int rows = ((int) tiles.size() + perRow - 1) / perRow;
+
         auto area = getLocalBounds().reduced (14, 7);
+        const int rowHeight = (area.getHeight() - gap * (rows - 1)) / rows;
         labelArea = area.removeFromLeft (58).toFloat();
 
-        auto buttons = area.removeFromRight (52 + 4 + 68 + 4 + 68);
-        saveButton.setBounds (buttons.removeFromLeft (52));
-        buttons.removeFromLeft (4);
-        saveAsButton.setBounds (buttons.removeFromLeft (68));
-        buttons.removeFromLeft (4);
-        renameButton.setBounds (buttons);
+        // SAVE and SAVE AS next to the first row, RENAME under them
+        auto buttons = area.removeFromRight (56 + gap + 72);
+        auto firstRow = buttons.removeFromTop (rowHeight);
+        saveButton.setBounds (firstRow.removeFromLeft (56));
+        firstRow.removeFromLeft (gap);
+        saveAsButton.setBounds (firstRow);
+        buttons.removeFromTop (gap);
+        renameButton.setBounds (buttons.removeFromTop (rowHeight));
         area.removeFromRight (12);
 
-        constexpr int gap = 4;
-        const int width = (area.getWidth() - gap * ((int) tiles.size() - 1)) / (int) tiles.size();
-        for (auto& tile : tiles)
-        {
-            tile->setBounds (area.removeFromLeft (width));
-            area.removeFromLeft (gap);
-        }
+        const int width = (area.getWidth() - gap * (perRow - 1)) / perRow;
+        for (int i = 0; i < (int) tiles.size(); ++i)
+            tiles[(size_t) i]->setBounds (area.getX() + (i % perRow) * (width + gap), area.getY() + (i / perRow) * (rowHeight + gap),
+                                          width, rowHeight);
 
         if (renaming >= 0)
             nameEditor.setBounds (tiles[(size_t) renaming]->getBounds());
@@ -226,7 +229,7 @@ private:
             auto textArea = area.reduced (7.0f, 0.0f);
             g.setFont (boldFont (10.5f));
             g.setColour (look.current && look.filled ? accent : colours::dimText);
-            g.drawText (juce::String (index + 1), textArea.removeFromLeft (12.0f), juce::Justification::centredLeft);
+            g.drawText (juce::String (index + 1), textArea.removeFromLeft (index < 9 ? 12.0f : 17.0f), juce::Justification::centredLeft);
 
             g.setFont (boldFont (12.0f));
             if (look.modified)

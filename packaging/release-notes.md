@@ -4,12 +4,21 @@ Windows 版的電吉他綜合效果器：獨立程式 + VST3 外掛（Windows 10
 
 | 檔案 | 說明 |
 |---|---|
-| **GuitarPedalboard-1.5.0-Setup.exe** | 安裝程式（建議）：建立開始功能表捷徑，可選擇同時安裝 VST3 外掛，可以解除安裝 |
-| **GuitarPedalboard-1.5.0-Windows-Portable.zip** | 免安裝版：解壓縮後直接執行 `Guitar Pedalboard.exe`；要用 VST3 外掛時，對 `Install-VST3.cmd` 按右鍵「以系統管理員身分執行」 |
+| **GuitarPedalboard-1.6.0-Setup.exe** | 安裝程式（建議）：建立開始功能表捷徑，可選擇同時安裝 VST3 外掛，可以解除安裝 |
+| **GuitarPedalboard-1.6.0-Windows-Portable.zip** | 免安裝版：解壓縮後直接執行 `Guitar Pedalboard.exe`；要用 VST3 外掛時，對 `Install-VST3.cmd` 按右鍵「以系統管理員身分執行」 |
 
 - 不需要另外安裝 Visual C++ 執行階段。
 - **第一次執行可能出現「Windows 已保護您的電腦」**：因為程式沒有付費的程式碼簽章，按「其他資訊」→「仍要執行」即可。
 - 接吉他：吉他接錄音介面，在 **Options → Audio/MIDI Settings** 選 ASIO（延遲最低；沒有 ASIO 驅動可以選 Windows Audio (Exclusive Mode) 或 (Low Latency Mode)）、Audio buffer size 設 64–256、只勾吉他的輸入聲道、取消勾選 Mute audio input。詳細步驟見安裝資料夾裡的 QuickStart-zh-TW.txt。
+
+## 1.6.0 的變更：敬拜常用的音色、Preset 變成 16 組
+
+- **Preset 從 8 組變成 16 組**，排成兩排。你原本的 8 組留在第一排，內容和順序都不變。
+- **第二排新增六組敬拜常用的音色**：W. Clean（乾淨明亮）、W. Delay（附點八分 delay 明顯的節奏型）、W. Edge（音箱剛開始破）、W. Drive（副歌的破音節奏）、W. Lead（主奏，左右各一個 delay）、W. Swell（每個音淡入、帶高八度殘響的鋪底）。
+- 這幾組的 delay 都跟著 TAP 的速度：換歌時先在 TAP 上點出速度。W. Clean、W. Edge、W. Drive 裡各有一顆調好但關著的破音，需要時打開。
+- 新的範例只會放進空的格子，不會蓋掉你存的 Preset；16 格都用掉的話就不放。
+- 這些音色是用本程式現有的音箱和效果器調的，不是從其他網站或商品匯入的。
+- Windows 版的視窗比之前高 32 像素（1000 x 958）。
 
 ## 1.5.0 的變更：木吉他模擬、TAP 通用
 

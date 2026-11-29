@@ -154,11 +154,25 @@ inline void runPresetChecks()
     settle();
 
     // ---- what a new bank holds
-    check (names (processor) == "Default, Clean, Crunch, Lead, Ambient, Acoustic, -, -", "a new bank: " + names (processor));
+    const juce::String generalRow = "Clean, Crunch, Lead, Ambient, Acoustic", worshipRow = "W. Clean, W. Delay, W. Edge, W. Drive, W. Lead, W. Swell";
+    check (names (processor) == "Default, " + generalRow + ", -, -, " + worshipRow + ", -, -", "a new bank: " + names (processor));
     check (processor.getCurrentPreset() == 0 && ! processor.isPresetModified(), "preset 1 is the board as it opens, and it is the current one");
-    check (tile (1) != nullptr && tile (8) != nullptr && tile (1)->getButtonText() == "Default" && tile (8)->getButtonText() == "+",
-           "eight tiles: named ones, and \"+\" on the empty ones");
-    check (bank->getHeight() == 44 && bank->getY() > 0, "the bar is one row (" + juce::String (bank->getHeight()) + " px)");
+    check (tile (1) != nullptr && tile (8) != nullptr && tile (16) != nullptr && tile (17) == nullptr
+               && tile (1)->getButtonText() == "Default" && tile (8)->getButtonText() == "+" && tile (9)->getButtonText() == "W. Clean"
+               && tile (16)->getButtonText() == "+",
+           "sixteen tiles: named ones, and \"+\" on the empty ones");
+    check (bank->getHeight() == 76 && bank->getY() > 0, "the bar is two rows (" + juce::String (bank->getHeight()) + " px)");
+    if (tile (1) != nullptr && tile (8) != nullptr && tile (9) != nullptr && tile (16) != nullptr)
+    {
+        check (tile (9)->getX() == tile (1)->getX() && tile (16)->getX() == tile (8)->getX() && tile (9)->getY() >= tile (1)->getBottom()
+                   && tile (9)->getWidth() == tile (1)->getWidth() && tile (9)->getHeight() == tile (1)->getHeight()
+                   && tile (16)->getBottom() <= bank->getHeight() && tile (8)->getRight() < button ("SAVE")->getX(),
+               "the second row sits under the first, tile for tile (" + juce::String (tile (1)->getWidth()) + " x "
+                   + juce::String (tile (1)->getHeight()) + " px each)");
+        check (button ("RENAME")->getY() >= button ("SAVE")->getBottom() && button ("RENAME")->getBottom() <= bank->getHeight()
+                   && button ("SAVE AS")->getRight() <= bank->getWidth(),
+               "SAVE and SAVE AS beside the first row, RENAME beside the second");
+    }
 
     // ---- recalling: the whole board changes, the guitar / room settings do not
     setNorm (ParamIDs::inputGain, 0.7f);
@@ -191,6 +205,21 @@ inline void runPresetChecks()
     check (processor.getCurrentPreset() == 5 && slotKey (processor, 0) == "acoustic_sim" && processor.isSlotOn (0)
                && processor.getAmpModel() < 0 && processor.getCabModel() < 0 && value (ParamIDs::cab) < 0.5f && ! processor.isPresetModified(),
            "clicking Acoustic: the acoustic simulator first, the amp block empty and off");
+
+    click (tile (9));
+    check (processor.getCurrentPreset() == 8 && ampKey (processor) == "class_a_30_tb" && slotKey (processor, 0) == "red_comp"
+               && slotKey (processor, 2) == "tape_echo" && processor.isSlotOn (2) && ! processor.isSlotOn (1) && processor.getAmpPosition() == 2
+               && value (ParamIDs::cab) > 0.5f && ! processor.isPresetModified(),
+           "clicking W. Clean (second row): compressor, the chiming amp, a tape echo and a hall; the drive is there but off");
+    click (tile (12));
+    check (processor.getCurrentPreset() == 11 && slotKey (processor, 1) == "tube_drive" && processor.isSlotOn (1)
+               && slotKey (processor, 2) == "screamer" && ! processor.isSlotOn (2) && processor.getAmpPosition() == 3,
+           "clicking W. Drive: one drive on, the second one ready");
+    click (tile (14));
+    check (processor.getCurrentPreset() == 13 && slotKey (processor, 1) == "auto_volume_echo" && slotKey (processor, 3) == "octo"
+               && std::abs (value (ParamIDs::eqLowCut) - 100.0f) < 0.5f && ! processor.isPresetModified(),
+           "clicking W. Swell: the swell echo, the octave reverb and its low cut");
+    check (std::abs (processor.getTempo() - 96.0f) < 0.05f, "the worship set follows the TAP tempo too, and leaves it alone");
     click (tile (5));
 
     // ---- changing something marks the preset; SAVE keeps it; without SAVE it is dropped
@@ -287,11 +316,26 @@ inline void runPresetChecks()
         juce::MemoryBlock again;
         reopened.getStateInformation (again);
         const auto xml = juce::AudioProcessor::getXmlFromBinary (again.getData(), (int) again.getSize());
-        int banks = 0;
+        int banks = 0, secondRows = 0;
         if (xml != nullptr)
+        {
             for (auto* child : xml->getChildWithTagNameIterator ("PRESETS"))
-                banks += child != nullptr ? 1 : 0;
-        check (banks == 1, "the state holds the bank once, however often it is saved and reopened (" + juce::String (banks) + ")");
+                banks += child != nullptr && child->getNumChildElements() == PedalboardProcessor::presetsPerRow ? 1 : 0;
+            for (auto* child : xml->getChildWithTagNameIterator ("PRESETS2"))
+                secondRows += child != nullptr && child->getNumChildElements() == PedalboardProcessor::presetsPerRow ? 1 : 0;
+        }
+        check (banks == 1 && secondRows == 1, "the state holds each row of the bank once, however often it is saved and reopened ("
+                                                  + juce::String (banks) + ", " + juce::String (secondRows) + ")");
+
+        // the current preset can be in the second row
+        reopened.loadPreset (10);
+        juce::MemoryBlock inSecondRow;
+        reopened.getStateInformation (inSecondRow);
+        PedalboardProcessor third;
+        third.setStateInformation (inSecondRow.getData(), (int) inSecondRow.getSize());
+        check (third.getCurrentPreset() == 10 && third.getPresetName (10) == "W. Edge" && ! third.isPresetModified()
+                   && ampKey (third) == "divide_9_15",
+               "a current preset in the second row is still the current one after reopening (" + third.getPresetName (third.getCurrentPreset()) + ")");
     }
 
     // ---- a state from before the preset bank: its board must not be lost
@@ -302,6 +346,7 @@ inline void runPresetChecks()
             if (auto xml = juce::AudioProcessor::getXmlFromBinary (state.getData(), (int) state.getSize()))
             {
                 xml->deleteAllChildElementsWithTagName ("PRESETS");
+                xml->deleteAllChildElementsWithTagName ("PRESETS2");
                 juce::AudioProcessor::copyXmlToBinary (*xml, old);
             }
             return old;
@@ -316,7 +361,7 @@ inline void runPresetChecks()
 
         PedalboardProcessor upgraded;
         upgraded.setStateInformation (old.getData(), (int) old.getSize());
-        check (names (upgraded) == "My Board, Clean, Crunch, Lead, Ambient, Acoustic, -, -" && upgraded.getCurrentPreset() == 0,
+        check (names (upgraded) == "My Board, " + generalRow + ", -, -, " + worshipRow + ", -, -" && upgraded.getCurrentPreset() == 0,
                "an older state: its board becomes preset 1 (" + names (upgraded) + ")");
         check (ampKey (upgraded) == "treadplate" && ! upgraded.isPresetModified(), "the older board is on the board, unchanged");
         upgraded.loadPreset (1);
@@ -340,6 +385,7 @@ inline void runPresetChecks()
             juce::MemoryBlock old;
             if (auto xml = juce::AudioProcessor::getXmlFromBinary (state.getData(), (int) state.getSize()))
             {
+                xml->deleteAllChildElementsWithTagName ("PRESETS2"); // 1.4 and 1.5 had one row
                 if (auto* bank = xml->getChildByName ("PRESETS"))
                 {
                     bank->removeAttribute ("examples");
@@ -366,8 +412,8 @@ inline void runPresetChecks()
         const auto old = as140 (state, false);
         PedalboardProcessor upgraded;
         upgraded.setStateInformation (old.getData(), (int) old.getSize());
-        check (names (upgraded) == "Default, Clean, Crunch, Lead, Ambient, Acoustic, Preset 7, -",
-               "a bank from 1.4.0 gets the new Acoustic example in its first empty preset: " + names (upgraded));
+        check (names (upgraded) == "Default, " + generalRow + ", Preset 7, -, " + worshipRow + ", -, -",
+               "a bank from 1.4.0 gets Acoustic in its first empty preset, and the worship set in the new second row: " + names (upgraded));
         check (upgraded.getCurrentPreset() == 6 && ! upgraded.isPresetModified(), "its current preset is still the current one, unchanged");
 
         upgraded.parameter (ParamIDs::tempo).setValueNotifyingHost (upgraded.parameter (ParamIDs::tempo).convertTo0to1 (140.0f));
@@ -383,15 +429,91 @@ inline void runPresetChecks()
         reopened.setStateInformation (again.getData(), (int) again.getSize());
         check (names (reopened) == names (upgraded), "saved and reopened, nothing is added a second time: " + names (reopened));
 
-        // every preset in use: nothing is replaced
+        // all eight of its presets in use: none of them is replaced, what is new goes to the second row
         source.savePreset (7);
+        source.renamePreset (5, "My Sixth");
         juce::MemoryBlock fullState;
         source.getStateInformation (fullState);
         const auto oldFull = as140 (fullState, true);
         PedalboardProcessor upgradedFull;
         upgradedFull.setStateInformation (oldFull.getData(), (int) oldFull.getSize());
-        check (names (upgradedFull) == "Default, Clean, Crunch, Lead, Ambient, Acoustic, Preset 7, Preset 8",
-               "a full bank is left exactly as it was: " + names (upgradedFull));
+        check (names (upgradedFull) == "Default, Clean, Crunch, Lead, Ambient, My Sixth, Preset 7, Preset 8, Acoustic, " + worshipRow + ", -",
+               "a full bank from 1.4.0 keeps its eight presets; the examples it never had go to the second row: " + names (upgradedFull));
+    }
+
+    // ---- a bank saved by 1.5.0: one row, five examples offered
+    {
+        const auto as150 = [] (const juce::MemoryBlock& state)
+        {
+            juce::MemoryBlock old;
+            if (auto xml = juce::AudioProcessor::getXmlFromBinary (state.getData(), (int) state.getSize()))
+            {
+                xml->deleteAllChildElementsWithTagName ("PRESETS2");
+                if (auto* bank = xml->getChildByName ("PRESETS"))
+                    bank->setAttribute ("examples", 5);
+                juce::AudioProcessor::copyXmlToBinary (*xml, old);
+            }
+            return old;
+        };
+
+        PedalboardProcessor source;
+        source.loadPreset (3);                     // Lead
+        source.parameter (knob1).setValueNotifyingHost (0.8f);
+        source.savePreset (6);                     // the user's own, in 7
+        source.renamePreset (6, "Sunday");
+        juce::MemoryBlock state;
+        source.getStateInformation (state);
+        const auto old = as150 (state);
+
+        PedalboardProcessor upgraded;
+        upgraded.setStateInformation (old.getData(), (int) old.getSize());
+        check (names (upgraded) == "Default, " + generalRow + ", Sunday, -, " + worshipRow + ", -, -",
+               "a bank from 1.5.0 keeps its row and gets the worship set in the second one: " + names (upgraded));
+        check (upgraded.getCurrentPreset() == 6 && ! upgraded.isPresetModified() && ampKey (upgraded) == "brit_j_800",
+               "its current preset is still the current one, unchanged");
+
+        // 1.5.0 opening a state saved by this version: it reads the first row, clips `current` to it, counts
+        // five examples, and hands the second row back as it was. Nothing may be lost or doubled on the way back.
+        upgraded.loadPreset (12); // W. Lead
+        juce::MemoryBlock newer;
+        upgraded.getStateInformation (newer);
+        juce::MemoryBlock throughOld;
+        if (auto xml = juce::AudioProcessor::getXmlFromBinary (newer.getData(), (int) newer.getSize()))
+        {
+            if (auto* firstRow = xml->getChildByName ("PRESETS"))
+            {
+                check (firstRow->getIntAttribute ("current") == 7 && firstRow->getNumChildElements() == 8,
+                       "the first row is written the way 1.5.0 wrote its bank (current " + juce::String (firstRow->getIntAttribute ("current")) + ")");
+                firstRow->setAttribute ("examples", 5);
+            }
+            juce::AudioProcessor::copyXmlToBinary (*xml, throughOld);
+        }
+        PedalboardProcessor back;
+        back.setStateInformation (throughOld.getData(), (int) throughOld.getSize());
+        check (names (back) == names (upgraded) && back.getCurrentPreset() == 12 && ! back.isPresetModified(),
+               "after a trip through 1.5.0 the bank is the same, with nothing offered twice: " + names (back));
+    }
+
+    // ---- all sixteen in use: nothing is replaced, now or later
+    {
+        PedalboardProcessor source;
+        for (int i = 0; i < PedalboardProcessor::numPresets; ++i)
+            if (source.isPresetEmpty (i))
+                source.savePreset (i);
+        const auto before = names (source);
+
+        juce::MemoryBlock state, old;
+        source.getStateInformation (state);
+        if (auto xml = juce::AudioProcessor::getXmlFromBinary (state.getData(), (int) state.getSize()))
+        {
+            for (auto* row : { xml->getChildByName ("PRESETS"), xml->getChildByName ("PRESETS2") })
+                if (row != nullptr)
+                    row->setAttribute ("examples", 5); // as if the worship set had not been offered yet
+            juce::AudioProcessor::copyXmlToBinary (*xml, old);
+        }
+        PedalboardProcessor reopened;
+        reopened.setStateInformation (old.getData(), (int) old.getSize());
+        check (names (reopened) == before && before.contains ("Preset 16"), "a bank with all sixteen in use is left exactly as it was: " + names (reopened));
     }
 
     // ---- recalling while the audio runs
@@ -411,7 +533,7 @@ inline void runPresetChecks()
         for (int b = 0; b < 1500; ++b) // 4 seconds
         {
             if (b % 60 == 30)
-                processor.loadPreset ((b / 60) % 5);
+                processor.loadPreset ((b / 60 * 5) % PedalboardProcessor::numPresets); // both rows; empty ones are skipped
 
             for (int i = 0; i < block; ++i)
                 buffer.setSample (0, i, 0.25f * (float) std::sin (2.0 * 3.14159265358979 * 196.0 * (double) (b * block + i) / rate));

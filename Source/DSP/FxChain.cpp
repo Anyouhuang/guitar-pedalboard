@@ -83,14 +83,14 @@ const std::vector<FactoryPreset>& factoryPresets()
         constexpr float quarter = 1.0f, dottedEighth = 2.0f; // the delays' Note knob: ms, 1/4, 1/8., 1/8, 1/8T, 1/16
         std::vector<FactoryPreset> presets;
 
-        presets.push_back ({ "Clean", boardWith ({
+        presets.push_back ({ "Clean", 0, boardWith ({
             slotWith ("red_comp", true, { { "Sustain", 45.0f } }),
             slotWith ("chorus", false, { { "Speed", 0.6f }, { "Depth", 45.0f }, { "Mix", 40.0f } }),
             slotWith ("analog_delay", false, { { "Note", quarter }, { "Feedback", 30.0f }, { "Mix", 22.0f } }),
             slotWith ("spring", true, { { "Decay", 45.0f }, { "Mix", 26.0f } }),
         }, ampWith ("blackface_double_normal", "cab_212_blackface", { { "Drive", 40.0f }, { "Ch Vol", 56.0f } }), 1) });
 
-        presets.push_back ({ "Crunch", boardWith ({
+        presets.push_back ({ "Crunch", 0, boardWith ({
             slotWith ("noise_gate", true),
             slotWith ("screamer", false, { { "Drive", 40.0f }, { "Output", 2.0f } }),
             slotWith ("chorus", false),
@@ -98,7 +98,7 @@ const std::vector<FactoryPreset>& factoryPresets()
             slotWith ("room_reverb", true, { { "Mix", 18.0f } }),
         }, ampWith ("brit_j_45_normal", "cab_412_greenback", { { "Drive", 62.0f }, { "Ch Vol", 56.0f } }), 2) });
 
-        presets.push_back ({ "Lead", boardWith ({
+        presets.push_back ({ "Lead", 0, boardWith ({
             slotWith ("noise_gate", true, { { "Threshold", -60.0f } }),
             slotWith ("screamer", true, { { "Drive", 30.0f }, { "Tone", 55.0f }, { "Output", 3.0f } }),
             slotWith ("analog_w_mod", true, { { "Note", dottedEighth }, { "Fdbk", 35.0f }, { "Mix", 24.0f } }),
@@ -112,16 +112,66 @@ const std::vector<FactoryPreset>& factoryPresets()
             slotWith ("hall", true, { { "Decay", 75.0f }, { "Mix", 42.0f } }),
         }, ampWith ("class_a_30_tb", "cab_212_silver_bell", { { "Drive", 40.0f }, { "Ch Vol", 52.0f } }), 1);
         ambient.eq.lowCutHz = 90.0f;
-        presets.push_back ({ "Ambient", ambient });
+        presets.push_back ({ "Ambient", 0, ambient });
 
         // An acoustic guitar from the electric one. The amp block is empty and off: a guitar speaker would take
         // away the top end the simulator has just put back.
-        presets.push_back ({ "Acoustic", boardWith ({
+        presets.push_back ({ "Acoustic", 0, boardWith ({
             slotWith ("acoustic_sim", true),
             slotWith ("red_comp", true, { { "Sustain", 35.0f }, { "Level", 7.0f } }),
             slotWith ("analog_chorus", false, { { "Speed", 0.4f }, { "Depth", 40.0f }, { "Mix", 35.0f } }),
             slotWith ("hall", true, { { "Decay", 45.0f }, { "Mix", 24.0f } }),
         }, makeAmp ("", "", false), 4) });
+
+        // The second row: the sounds a worship band's electric guitar lives on. A chiming EL84 amp at or near
+        // the edge of breakup, a compressor, low-gain drives stacked for the louder parts, a dotted-eighth echo
+        // (it follows TAP) and a long reverb; the last one fades every note in for pads.
+        presets.push_back ({ "W. Clean", 1, boardWith ({
+            slotWith ("red_comp", true, { { "Sustain", 40.0f } }),
+            slotWith ("tube_drive", false, { { "Drive", 10.0f }, { "Output", 2.0f } }),
+            slotWith ("tape_echo", true, { { "Note", dottedEighth }, { "Fdbk", 28.0f }, { "Mix", 20.0f } }),
+            slotWith ("hall", true, { { "Decay", 55.0f }, { "Mix", 28.0f } }),
+        }, ampWith ("class_a_30_tb", "cab_212_silver_bell", { { "Drive", 38.0f }, { "Ch Vol", 62.0f } }), 2) });
+
+        presets.push_back ({ "W. Delay", 1, boardWith ({
+            slotWith ("red_comp", true, { { "Sustain", 45.0f } }),
+            slotWith ("digital_delay", true, { { "Note", dottedEighth }, { "Fdbk", 32.0f }, { "Treble", 40.0f }, { "Mix", 45.0f } }),
+            slotWith ("plate", true, { { "Decay", 45.0f }, { "Mix", 22.0f } }),
+        }, ampWith ("class_a_30_tb", "cab_212_silver_bell", { { "Drive", 42.0f }, { "Treble", 65.0f }, { "Ch Vol", 54.0f } }), 1) });
+
+        // the amp alone is the edge of breakup; the drive in front of it is off, ready for the louder parts
+        presets.push_back ({ "W. Edge", 1, boardWith ({
+            slotWith ("red_comp", false, { { "Sustain", 35.0f } }),
+            slotWith ("tube_drive", false, { { "Drive", 10.0f } }),
+            slotWith ("analog_w_mod", true, { { "Note", dottedEighth }, { "Fdbk", 30.0f }, { "Mix", 18.0f } }),
+            slotWith ("hall", true, { { "Decay", 55.0f }, { "Mix", 24.0f } }),
+        }, ampWith ("divide_9_15", "cab_112_celest_12h", { { "Drive", 60.0f }, { "Ch Vol", 54.0f } }), 2) });
+
+        presets.push_back ({ "W. Drive", 1, boardWith ({
+            slotWith ("noise_gate", true, { { "Threshold", -62.0f } }),
+            slotWith ("tube_drive", true, { { "Drive", 20.0f } }),
+            slotWith ("screamer", false, { { "Drive", 10.0f }, { "Tone", 55.0f } }),
+            slotWith ("digital_delay", true, { { "Note", quarter }, { "Fdbk", 25.0f }, { "Mix", 14.0f } }),
+            slotWith ("hall", true, { { "Decay", 50.0f }, { "Mix", 20.0f } }),
+        }, ampWith ("class_a_30_tb", "cab_212_silver_bell", { { "Drive", 55.0f }, { "Ch Vol", 46.0f } }), 3) });
+
+        presets.push_back ({ "W. Lead", 1, boardWith ({
+            slotWith ("noise_gate", true, { { "Threshold", -60.0f } }),
+            slotWith ("tube_drive", true, { { "Drive", 10.0f }, { "Mid", 60.0f } }),
+            slotWith ("screamer", true, { { "Drive", 10.0f }, { "Tone", 55.0f } }),
+            slotWith ("stereo_delay", true, { { "L Note", dottedEighth }, { "L Fdbk", 35.0f }, { "R Note", quarter }, { "R Fdbk", 30.0f }, { "Mix", 30.0f } }),
+            slotWith ("hall", true, { { "Decay", 65.0f }, { "Mix", 28.0f } }),
+        }, ampWith ("divide_9_15", "cab_112_celest_12h", { { "Drive", 60.0f }, { "Ch Vol", 40.0f } }), 3) });
+
+        // every note fades in (Swell), then an echo and a reverb with an octave above it: pads
+        auto swell = boardWith ({
+            slotWith ("red_comp", true, { { "Sustain", 60.0f } }),
+            slotWith ("auto_volume_echo", true, { { "Note", dottedEighth }, { "Fdbk", 50.0f }, { "Swell", 70.0f }, { "Mix", 45.0f } }),
+            slotWith ("analog_chorus", true, { { "Speed", 0.4f }, { "Depth", 45.0f }, { "Mix", 35.0f } }),
+            slotWith ("octo", true, { { "Decay", 80.0f }, { "Mix", 50.0f } }),
+        }, ampWith ("class_a_30_tb", "cab_212_silver_bell", { { "Drive", 36.0f }, { "Ch Vol", 56.0f } }), 1);
+        swell.eq.lowCutHz = 100.0f;
+        presets.push_back ({ "W. Swell", 1, swell });
 
         return presets;
     }();

@@ -485,7 +485,8 @@ void PedalboardProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::
 namespace
 {
 const juce::Identifier presetType { "PRESET" }, presetName { "name" }, presetFilled { "filled" }, presetCurrent { "current" },
-                       presetExamples { "examples" }; // how many of fx::factoryPresets() the bank has been offered
+                       presetExamples { "examples" }, // how many of fx::factoryPresets() the bank has been offered
+                       secondRowType { "PRESETS2" };  // the second row in a saved state (see getStateInformation)
 
 constexpr int examplesBeforeCounting = 4; // a bank saved by 1.4.0 (which did not count them) had these four
 }
@@ -632,14 +633,26 @@ void PedalboardProcessor::resetPresetBank()
 
 void PedalboardProcessor::offerNewExamples (int alreadyOffered)
 {
+    const auto firstEmptyFrom = [this] (int start)
+    {
+        for (int i = start; i < numPresets; ++i)
+            if (isPresetEmpty (i))
+                return i;
+
+        return -1;
+    };
+
     const auto& examples = fx::factoryPresets();
     for (int e = std::max (0, alreadyOffered); e < (int) examples.size(); ++e)
-        for (int i = 0; i < numPresets; ++i)
-            if (isPresetEmpty (i))
-            {
-                storeFactoryPreset (presetBank.getChild (i), examples[(size_t) e]);
-                break;
-            }
+    {
+        const int row = juce::jlimit (0, numPresets / presetsPerRow - 1, examples[(size_t) e].row);
+        int place = firstEmptyFrom (row * presetsPerRow);
+        if (place < 0)
+            place = firstEmptyFrom (0);
+
+        if (place >= 0)
+            storeFactoryPreset (presetBank.getChild (place), examples[(size_t) e]);
+    }
 
     presetBank.setProperty (presetExamples, (int) examples.size(), nullptr); // (offered: a full bank is left as it is)
 }
@@ -659,9 +672,19 @@ void PedalboardProcessor::getStateInformation (juce::MemoryBlock& destData)
     state.setProperty ("chordPattern", testSignal.getChordPattern(), nullptr);
     state.setProperty ("chordTempo", testSignal.getChordTempo(), nullptr);
 
-    auto bank = presetBank.createCopy();
-    bank.setProperty (presetCurrent, currentPreset, nullptr);
-    state.appendChild (bank, nullptr);
+    // The first row is written the way 1.4 and 1.5 wrote their whole bank, the second row next to it: those
+    // versions then still find their eight presets, and hand the second row back untouched when they save.
+    juce::ValueTree firstRow (presetBank.getType()), secondRow (secondRowType);
+    for (int i = 0; i < numPresets; ++i)
+        (i < presetsPerRow ? firstRow : secondRow).appendChild (presetBank.getChild (i).createCopy(), nullptr);
+
+    for (auto* row : { &firstRow, &secondRow })
+        row->setProperty (presetExamples, presetBank.getProperty (presetExamples, 0), nullptr);
+
+    firstRow.setProperty (presetCurrent, juce::jmin (currentPreset, presetsPerRow - 1), nullptr);
+    secondRow.setProperty (presetCurrent, currentPreset, nullptr);
+    state.appendChild (firstRow, nullptr);
+    state.appendChild (secondRow, nullptr);
 
     if (auto xml = state.createXml())
         copyXmlToBinary (*xml, destData);
@@ -674,19 +697,30 @@ void PedalboardProcessor::setStateInformation (const void* data, int sizeInBytes
         return;
 
     auto tree = juce::ValueTree::fromXml (*xml);
-    const auto bank = tree.getChildWithName (presetBank.getType());
-    tree.removeChild (bank, nullptr); // the bank is kept apart from the parameters
+    const auto firstRow = tree.getChildWithName (presetBank.getType()), secondRow = tree.getChildWithName (secondRowType);
+    tree.removeChild (firstRow, nullptr); // the bank is kept apart from the parameters
+    tree.removeChild (secondRow, nullptr);
 
     // States from 1.x (fixed pedal row) have none of the slot parameters: keep the default board then.
     if (xml->getIntAttribute ("chainVersion", 1) >= 2)
         apvts.replaceState (tree);
 
-    if (bank.getNumChildren() == numPresets)
+    if (firstRow.getNumChildren() == presetsPerRow)
     {
-        presetBank = bank.createCopy();
-        presetBank.removeProperty (presetCurrent, nullptr);
-        currentPreset = juce::jlimit (0, numPresets - 1, (int) bank.getProperty (presetCurrent, 0));
-        offerNewExamples ((int) bank.getProperty (presetExamples, examplesBeforeCounting)); // examples added since it was saved
+        // (a bank saved by 1.4 or 1.5 has no second row: it gets an empty one)
+        presetBank = juce::ValueTree (presetBank.getType());
+        for (int i = 0; i < numPresets; ++i)
+        {
+            const auto stored = (i < presetsPerRow ? firstRow : secondRow).getChild (i % presetsPerRow);
+            presetBank.appendChild (stored.hasType (presetType) ? stored.createCopy() : juce::ValueTree (presetType), nullptr);
+        }
+
+        // A 1.4 or 1.5 that saved this state in between clipped `current` to its eight presets and counted only
+        // the examples it knew; the second row still says how things were when this version last saved.
+        const int clipped = firstRow.getProperty (presetCurrent, 0), full = secondRow.getProperty (presetCurrent, -1);
+        currentPreset = juce::jlimit (0, numPresets - 1, full >= presetsPerRow && clipped == presetsPerRow - 1 ? full : clipped);
+        offerNewExamples (juce::jmax ((int) firstRow.getProperty (presetExamples, examplesBeforeCounting),
+                                      (int) secondRow.getProperty (presetExamples, 0))); // examples added since it was saved
     }
     else
     {
